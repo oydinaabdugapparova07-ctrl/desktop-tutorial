@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imronbek Chat — Xabar almashish</title>
+<style>
+:root{--bg:#eef2f8;--panel:#fff;--ink:#17243a;--muted:#8792a5;--line:#e9edf4;--blue:#3978f6;--blue2:#2462df;--soft:#edf4ff;--green:#28b779;--shadow:0 18px 55px rgba(31,53,91,.12)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eaf0fb,#f5f7fb 55%,#e9f0ff);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:24px}
+.app{width:min(1200px,100%);height:min(820px,calc(100vh - 48px));min-height:590px;background:var(--panel);border-radius:24px;box-shadow:var(--shadow);display:grid;grid-template-columns:340px 1fr;overflow:hidden}
+.sidebar{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;background:#fff}
+.brand{padding:25px 24px 19px;display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#4387ff,#6559e9);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 8px 18px #3978f644}.brand h1{font-size:20px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+.profile{margin:0 18px 19px;padding:12px;background:#f7f9fd;border:1px solid #eef1f6;border-radius:15px;display:flex;align-items:center;gap:11px}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:700;flex:none;background:linear-gradient(135deg,#f1a6b7,#ba6ca5)}.profile .name{font-weight:700;font-size:13px}.profile .status{font-size:11px;color:var(--green);margin-top:4px}.profile .dots{margin-left:auto;color:#98a2b3;font-size:20px}
+.section-title{display:flex;justify-content:space-between;align-items:center;padding:0 22px 12px;font-size:11px;color:#9aa4b5;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}.new-chat{border:0;background:var(--soft);color:var(--blue);border-radius:9px;width:28px;height:28px;font-size:19px;cursor:pointer}
+.search{margin:0 18px 16px;position:relative}.search input{width:100%;border:1px solid var(--line);background:#f8faff;border-radius:11px;padding:12px 13px 12px 38px;outline:none;font-size:13px;color:var(--ink)}.search input:focus{border-color:#9bbaff;background:white}.search span{position:absolute;left:13px;top:10px;color:#9aa5b6;font-size:17px}
+.chat-list{overflow:auto;padding:0 10px 16px}.chat-item{width:100%;border:0;background:transparent;padding:12px;border-radius:14px;display:flex;gap:11px;text-align:left;cursor:pointer;align-items:center;color:inherit}.chat-item:hover{background:#f7f9fd}.chat-item.active{background:#edf4ff}.chat-item .avatar{width:45px;height:45px;font-size:13px}.chat-info{min-width:0;flex:1}.chat-top{display:flex;justify-content:space-between;gap:8px}.chat-name{font-size:13px;font-weight:750}.chat-time{font-size:10px;color:#9aa4b5;white-space:nowrap}.chat-preview{font-size:11px;color:#8c97a8;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread{background:var(--blue);color:#fff;border-radius:20px;min-width:18px;height:18px;display:grid;place-items:center;font-size:10px;padding:0 5px}
+.sidebar-foot{margin-top:auto;padding:15px 20px;border-top:1px solid var(--line);font-size:10px;color:#9aa4b5;line-height:1.5}
+.main{display:flex;flex-direction:column;min-width:0;background:#fbfcff}.chat-header{height:83px;padding:0 27px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.chat-header .avatar{width:43px;height:43px}.person{flex:1}.person strong{font-size:14px}.person p{margin:5px 0 0;font-size:11px;color:var(--green)}.header-actions{display:flex;gap:9px}.icon-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#7d899d;cursor:pointer;font-size:16px}.icon-btn:hover{background:var(--soft);color:var(--blue)}
+.messages{flex:1;overflow:auto;padding:28px clamp(18px,5vw,62px);display:flex;flex-direction:column;gap:15px;background-color:#f8faff;background-image:radial-gradient(#dce6f8 0.7px,transparent .7px);background-size:19px 19px}
+.day-label{align-self:center;background:#fff;border:1px solid var(--line);color:#98a3b4;border-radius:20px;padding:6px 12px;font-size:10px;margin:0 0 8px}
+.message-row{display:flex;align-items:flex-end;gap:8px;max-width:78%}.message-row.mine{align-self:flex-end;flex-direction:row-reverse}.mini-avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:white;background:linear-gradient(135deg,#8c9db8,#596d91);flex:none}
+.bubble-wrap{display:flex;flex-direction:column;gap:5px}.bubble{padding:12px 15px;border-radius:16px 16px 16px 5px;background:#fff;border:1px solid #edf0f5;box-shadow:0 3px 10px #24395b08;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.mine .bubble{background:linear-gradient(135deg,#4385ff,#3971ec);color:white;border:0;border-radius:16px 16px 5px 16px}.msg-meta{font-size:9px;color:#9ba5b4;padding:0 3px}.mine .msg-meta{text-align:right}
+.typing{font-size:11px;color:#97a2b3;padding:0 35px 10px;display:none}
+.composer-wrap{background:#fff;padding:16px 25px 19px;border-top:1px solid var(--line)}.composer{display:flex;align-items:center;gap:10px;background:#f6f8fc;border:1px solid #edf0f5;border-radius:15px;padding:7px 8px 7px 15px}.composer input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:13px;color:var(--ink);padding:9px 0}.composer input::placeholder{color:#a4adbb}.attach{border:0;background:transparent;color:#99a4b5;font-size:19px;cursor:pointer}.send{width:42px;height:42px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;cursor:pointer;box-shadow:0 6px 13px #3978f633}.send:hover{background:var(--blue2);transform:translateY(-1px)}.hint{text-align:center;font-size:9px;color:#adb5c1;margin-top:10px}
+.empty{margin:auto;text-align:center;color:#95a0b1}.empty .bubble-icon{font-size:42px;margin-bottom:12px}.empty h2{font-size:18px;color:#43516a}.empty p{font-size:12px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#17243a;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){body{padding:0;background:#fff}.app{height:100vh;min-height:0;border-radius:0;grid-template-columns:1fr;box-shadow:none}.sidebar{display:none}.main{height:100vh}.chat-header{padding:0 16px;height:72px}.messages{padding:20px 14px}.message-row{max-width:90%}.composer-wrap{padding:12px}.header-actions .icon-btn:first-child{display:none}}
+@media(min-width:701px) and (max-width:900px){.app{grid-template-columns:290px 1fr}.brand{padding-left:18px}.profile{margin-left:12px;margin-right:12px}.search{margin-left:12px;margin-right:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">✦</div><div><h1>Imronbek Chat</h1><p>Yaqinlar bilan aloqada</p></div></div>
+    <div class="profile"><div class="avatar">IM</div><div><div class="name">Imronbek</div><div class="status">● Faol</div></div><div class="dots">···</div></div>
+    <div class="section-title">Suhbatlar <button class="new-chat" id="newChat" title="Yangi suhbat">+</button></div>
+    <div class="search"><span>⌕</span><input id="search" placeholder="Suhbatni qidirish..." autocomplete="off"></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-foot">Imronbek Chat · O‘quv loyiha<br>Demo versiya — xabarlar ushbu brauzerda saqlanadi.</div>
+  </aside>
+  <main class="main">
+    <header class="chat-header">
+      <div class="avatar" id="headAvatar">SA</div>
+      <div class="person"><strong id="headName">Sarvar Aliyev</strong><p id="headStatus">● Faol</p></div>
+      <div class="header-actions"><button class="icon-btn" title="Qidirish" id="focusSearch">⌕</button><button class="icon-btn" title="Ma'lumot">ⓘ</button></div>
+    </header>
+    <section class="messages" id="messages" aria-live="polite"></section>
+    <div class="typing" id="typing">Xabarlar sinxronlanmoqda…</div>
+    <div class="composer-wrap">
+      <form class="composer" id="sendForm"><button type="button" class="attach" id="emoji" title="Emoji">☺</button><input id="messageInput" placeholder="Xabaringizni yozing..." maxlength="1000" autocomplete="off"><button class="send" type="submit" aria-label="Yuborish">➤</button></form>
+      <div class="hint">Xabar yuborish uchun Enter tugmasini bosing</div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const seed = [
+ {id:'mardonbek',name:'Mardonbek',initials:'MB',color:'linear-gradient(135deg,#69a7e8,#4d67bd)',status:'Faol',time:'21:14',unread:1,messages:[
+  {from:'them',text:'Salom, Imronbek! Loyihang qanday ketyapti?',time:'21:10'},
+  {from:'me',text:'Salom, Mardonbek! Yaxshi, chat ilova ustida ishlayapman 😊',time:'21:12'},
+  {from:'them',text:'Zo‘r! Dizayni juda chiroyli chiqishiga ishonaman.',time:'21:14'}]},
+ {id:'madina',name:'Madina Karimova',initials:'MK',color:'linear-gradient(135deg,#f2a6b9,#c66d9e)',status:'Oxirgi marta yaqinda',time:'20:48',unread:0,messages:[
+  {from:'them',text:'Ertangi darsga tayyormisan?',time:'20:45'},
+  {from:'me',text:'Ha, albatta! Vazifalarni ham tugatdim.',time:'20:48'}]},
+ {id:'aziz',name:'Azizbek Xasanov',initials:'AX',color:'linear-gradient(135deg,#5bc6b0,#299783)',status:'Faol',time:'Kecha',unread:0,messages:[
+  {from:'them',text:'GitHub havolangni yuborib qo‘y.',time:'18:30'}]},
+ {id:'dilnoza',name:'Dilnoza Islomova',initials:'DI',color:'linear-gradient(135deg,#e7b66c,#d58b49)',status:'Oxirgi marta bugun',time:'Du',unread:0,messages:[
+  {from:'me',text:'Rasmlarni ko‘rdingmi?',time:'16:20'},
+  {from:'them',text:'Ha, juda chiroyli ekan!',time:'16:25'}]}
+];
+let chats = JSON.parse(localStorage.getItem('oydinaChats') || 'null') || seed;
+let activeId = chats[0]?.id || 'mardonbek';
+const $ = id => document.getElementById(id);
+function save(){localStorage.setItem('oydinaChats',JSON.stringify(chats));}
+function active(){return chats.find(c=>c.id===activeId)||chats[0];}
+function timeNow(){return new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderList(){
+ const q=$('search').value.toLowerCase();
+ $('chatList').innerHTML='';
+ chats.filter(c=>c.name.toLowerCase().includes(q)||c.messages.at(-1)?.text.toLowerCase().includes(q)).forEach(c=>{
+  const b=document.createElement('button');b.className='chat-item'+(c.id===activeId?' active':'');
+  b.innerHTML=`<div class="avatar" style="background:${c.color}">${escapeHTML(c.initials)}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHTML(c.name)}</span><span class="chat-time">${escapeHTML(c.time||'')}</span></div><div class="chat-top"><div class="chat-preview">${escapeHTML(c.messages.at(-1)?.text||'Hali xabar yo‘q')}</div>${c.unread?`<span class="unread">${c.unread}</span>`:''}</div></div>`;
+  b.onclick=()=>{activeId=c.id;c.unread=0;save();render();};$('chatList').appendChild(b);
+ });
+}
+function renderMessages(){
+ const c=active();if(!c)return;
+ $('headName').textContent=c.name;$('headAvatar').textContent=c.initials;$('headAvatar').style.background=c.color;$('headStatus').textContent='● '+c.status;
+ $('messages').innerHTML='<div class="day-label">BUGUN</div>';
+ c.messages.forEach(m=>{
+  const row=document.createElement('div');row.className='message-row'+(m.from==='me'?' mine':'');
+  row.innerHTML=`${m.from==='me'?'':`<div class="mini-avatar" style="background:${c.color}">${escapeHTML(c.initials)}</div>`}<div class="bubble-wrap"><div class="bubble">${escapeHTML(m.text).replace(/\n/g,'<br>')}</div><div class="msg-meta">${escapeHTML(m.time)} ${m.from==='me'?' · ✓✓':''}</div></div>`;
+  $('messages').appendChild(row);
+ });
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+function render(){renderList();renderMessages();}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300);}
+$('sendForm').addEventListener('submit',e=>{
+ e.preventDefault();const input=$('messageInput'),text=input.value.trim();if(!text)return;
+ const c=active();c.messages.push({from:'me',text,time:timeNow()});c.time=timeNow();c.unread=0;input.value='';save();render();
+ if(channel)channel.postMessage({type:'sync',chats});
+});
+$('search').addEventListener('input',renderList);
+$('focusSearch').onclick=()=>{$('search').focus();toast('Suhbatlar ro‘yxatidan qidiring');};
+$('emoji').onclick=()=>{$('messageInput').value+=' 😊';$('messageInput').focus();};
+$('newChat').onclick=()=>{
+ const name=prompt('Yangi suhbatdosh ismini kiriting:');if(!name||!name.trim())return;
+ const clean=name.trim();let id='user_'+Date.now();
+ const initials=clean.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ chats.unshift({id,name:clean,initials,color:'linear-gradient(135deg,#8a9bea,#6b65ca)',status:'Yangi suhbat',time:timeNow(),unread:0,messages:[]});
+ activeId=id;save();render();$('messageInput').focus();
+};
+let channel=null;
+try{channel=new BroadcastChannel('oydina-chat-demo');channel.onmessage=e=>{if(e.data?.type==='sync'){chats=e.data.chats;save();render();}};}catch(e){}
+render();
+</script>
+</body>
+</html>
